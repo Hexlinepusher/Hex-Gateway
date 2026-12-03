@@ -1,10 +1,11 @@
 import createGatewayError from '../errors/createGatewayError.js';
+import normalizeError from '../errors/normalizeError.js';
 
 export default function createExecutionFailure(error) {
   return {
     outcome: 'failed',
     retryRequested: false,
-    reason: error instanceof Error ? error.message : String(error),
+    reason: normalizeError(error).message,
     response: {
       error: createGatewayError('Internal Execution Error', {
         statusCode: 500,

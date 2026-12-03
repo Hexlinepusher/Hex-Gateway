@@ -1,6 +1,10 @@
 import createTextResponse from './createTextResponse.js';
 
-export default function createTextChunks({ uid, model, text, created }, protocol) {
+export default function createTextChunks(
+  { uid, model, text, created },
+  protocol,
+  { includeUsage = false } = {}
+) {
   if (protocol === 'anthropic') {
     const message = createTextResponse({ uid, model, text, created }, protocol);
     return [
@@ -44,8 +48,9 @@ export default function createTextChunks({ uid, model, text, created }, protocol
     object: 'chat.completion.chunk',
     created,
     model,
+    ...(includeUsage ? { usage: null } : {}),
   };
-  return [
+  const chunks = [
     {
       data: {
         ...chunk,
@@ -64,6 +69,16 @@ export default function createTextChunks({ uid, model, text, created }, protocol
         choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
       },
     },
-    { data: '[DONE]' },
   ];
+  if (includeUsage) {
+    chunks.push({
+      data: {
+        ...chunk,
+        choices: [],
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+      },
+    });
+  }
+  chunks.push({ data: '[DONE]' });
+  return chunks;
 }

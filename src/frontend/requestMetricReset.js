@@ -1,8 +1,9 @@
-export default async function requestMetricReset(metric) {
-  const response = await fetch(`/api/statistics/${encodeURIComponent(metric)}/reset`, {
+import requestJson from './requestJson.js';
+
+export default function requestMetricReset(metric, options) {
+  return requestJson(`/api/statistics/${encodeURIComponent(metric)}/reset`, {
+    ...options,
     method: 'POST',
-    cache: 'no-store',
+    timeoutMs: 60_000,
   });
-  if (!response.ok) throw new Error(`统计重置失败（HTTP ${response.status}）。`);
-  return response.json();
 }

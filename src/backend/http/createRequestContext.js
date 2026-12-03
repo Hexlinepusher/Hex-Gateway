@@ -9,7 +9,9 @@ export default function createRequestContext(httpRequest, httpResponse) {
     pathname: null,
     protocol: 'openai',
     parsedBody: null,
+    modelDefinition: null,
     downstreamAbortController: new AbortController(),
     terminationReason: null,
+    responseFailure: null,
   };
 }

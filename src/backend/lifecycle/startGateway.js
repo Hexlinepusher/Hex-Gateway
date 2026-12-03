@@ -4,6 +4,7 @@ import createDefaultService from '../../service.js';
 import createRequestQueue from '../concurrency/createRequestQueue.js';
 import createScheduler from '../concurrency/createScheduler.js';
 import readConfiguration from '../configuration/readConfiguration.js';
+import normalizeError from '../errors/normalizeError.js';
 import createGatewayServer from '../http/createGatewayServer.js';
 import handleRequest from '../http/handleRequest.js';
 import listenGatewayServer from '../http/listenGatewayServer.js';
@@ -62,6 +63,7 @@ export default async function startGateway({
       statistics,
       lifecycle,
       scheduler,
+      handleServiceConsoleRequest: service.handleConsoleRequest,
       log,
     };
     const httpServer = createGatewayServer(handleRequest.bind(null, application));
@@ -81,14 +83,14 @@ export default async function startGateway({
     };
   } catch (error) {
     lifecycle.isStopping = true;
-    const startupError = error instanceof Error ? error : new Error(String(error));
+    const startupError = normalizeError(error);
     let failure = startupError;
     let resourcesClosed = true;
     try {
       await service?.closeResources?.();
     } catch (error) {
       resourcesClosed = false;
-      const cleanupError = error instanceof Error ? error : new Error(String(error));
+      const cleanupError = normalizeError(error);
       failure = new AggregateError(
         [startupError, cleanupError],
         `${startupError.message}；资源收尾失败：${cleanupError.message}`,

@@ -1,6 +1,14 @@
+import isConsoleRequestCurrent from './isConsoleRequestCurrent.js';
+
 export default async function runOverviewOperation(state, operation) {
   const previous = state.overviewOperation ?? Promise.resolve();
-  const current = previous.catch(() => undefined).then(operation);
+  const controller = state.requestController;
+  const current = previous
+    .catch(() => undefined)
+    .then(() => {
+      if (!isConsoleRequestCurrent(state, controller)) return;
+      return operation();
+    });
   state.overviewOperation = current;
   try {
     return await current;

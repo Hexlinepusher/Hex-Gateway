@@ -4,10 +4,12 @@
 
 ## 文档索引
 
-- [技术栈](DOCUMENTS/TechStack.md)
+- [模板使用说明](DOCUMENTS/模板使用说明.md)：启动配置、接口约定、最小接入示例与排错
+- [上游适配指南](DOCUMENTS/上游适配指南.md)：调查接口、实现转换、管理资源与验证能力
+- [适配需求清单](DOCUMENTS/适配需求清单.md)：接入前后逐项核对
+- [发布与验证](DOCUMENTS/发布与验证.md)：接口验收示例、验证范围与源码导出
 - [命令说明](DOCUMENTS/Commands.md)
-- [模板使用说明](DOCUMENTS/模板使用说明.md)
-- [适配需求清单](DOCUMENTS/适配需求清单.md)
+- [技术栈](DOCUMENTS/TechStack.md)
 - [源码索引](src/README.md)
 - [工作区规范](CLAUDE.md)
 
@@ -28,7 +30,7 @@ npm ci
 npm start
 ```
 
-启动后访问 `http://localhost:8800` 查看控制台；修改端口后使用对应地址。
+启动后访问 `http://localhost:8800` 查看控制台；修改端口后使用对应地址。空模板可以使用本地测试模型检查接入，普通模型需要实现具体服务。初次接入可先运行[最小示例](DOCUMENTS/模板使用说明.md#最小接入示例)，再按[适配指南](DOCUMENTS/上游适配指南.md)调查并接入真实上游。
 
 ## 工作区结构
 
@@ -46,7 +48,9 @@ npm start
 │   ├── TechStack.md        # 技术栈
 │   ├── Commands.md         # 命令说明
 │   ├── 适配需求清单.md      # 检查上游形态差异
-│   └── 模板使用说明.md      # 指导上游服务接入
+│   ├── 模板使用说明.md      # 接口约定与接入示例
+│   ├── 上游适配指南.md      # 实际适配方法与经验
+│   └── 发布与验证.md        # 源码导出与验收
 │
 ├── src/                    # 应用源码
 │   ├── backend/            # 后端公共模块
@@ -58,9 +62,12 @@ npm start
 │   └── README.md           # 源码索引
 ├── data/                   # 本地运行数据
 │   └── README.md           # 数据目录说明
-├── test/                   # 基础测试
+├── test/                   # 回归测试
 │   ├── basic.test.js       # 统一基础回归
 │   └── README.md           # 测试说明
+├── scripts/                # 发布工具
+│   ├── Export-SourceArchive.ps1 # 源码导出入口
+│   └── sourceArchive/      # 导出策略与独立操作
 │
 ├── .env                    # 本地启动配置
 ├── .env.example            # 启动配置示例

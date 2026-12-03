@@ -4,9 +4,10 @@ import resetStatisticsMetric from '../statistics/resetStatisticsMetric.js';
 import summarizeStatistics from '../statistics/summarizeStatistics.js';
 import updateStatisticsWindow from '../statistics/updateStatisticsWindow.js';
 
+import handleServiceConsoleRequest from './handleServiceConsoleRequest.js';
 import sendJson from './sendJson.js';
 
-export default function handleConsoleRequest(application, context) {
+export default async function handleConsoleRequest(application, context) {
   const { pathname, httpRequest, httpResponse } = context;
   const resetMatch = /^\/api\/statistics\/([^/]+)\/reset$/.exec(pathname);
   const method = resetMatch
@@ -15,6 +16,7 @@ export default function handleConsoleRequest(application, context) {
       ? 'GET'
       : null;
   if (!method) {
+    if (await handleServiceConsoleRequest(application.handleServiceConsoleRequest, context)) return;
     throw createGatewayError('Resource Not Found', {
       statusCode: 404,
       code: 'not_found',

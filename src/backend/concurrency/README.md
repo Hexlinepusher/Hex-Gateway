@@ -16,6 +16,6 @@
 - **[`lockRequest.js`](lockRequest.js)**：递增轮数，创建本轮状态并建立双方锁定引用
 - **[`unlockRequest.js`](unlockRequest.js)**：清除仍指向本轮的请求锁定引用
 - **[`removeQueueEntry.js`](removeQueueEntry.js)**：移除指定队列条目
-- **[`releaseConsumer.js`](releaseConsumer.js)**：清除仍指向本轮的消费者占用
+- **[`releaseConsumer.js`](releaseConsumer.js)**：清除仍指向本轮的消费者占用，返回本次是否完成释放
 - **[`getCurrentExecutions.js`](getCurrentExecutions.js)**：取得仍占用消费者的执行快照
 - **[`clearRequestQueue.js`](clearRequestQueue.js)**：同步清空队列，返回待终结条目

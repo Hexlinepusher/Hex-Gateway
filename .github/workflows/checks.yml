@@ -1,0 +1,30 @@
+name: 项目检查
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+      - name: 配置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      - name: 检查格式
+        run: npm run form:check
+      - name: 检查代码
+        run: npm run lint:check
+      - name: 运行测试
+        run: npm test
+      - name: 验证源码导出
+        shell: pwsh
+        run: ./scripts/Export-SourceArchive.ps1

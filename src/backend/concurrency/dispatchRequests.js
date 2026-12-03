@@ -1,4 +1,5 @@
 import executeRequest from '../execution/executeRequest.js';
+import reportExecutionCleanupFailure from '../execution/reportExecutionCleanupFailure.js';
 
 import findAvailableConsumer from './findAvailableConsumer.js';
 import findNextQueueEntry from './findNextQueueEntry.js';
@@ -24,7 +25,9 @@ export default function dispatchRequests(scheduler) {
       const execution = lockRequest(queueEntry, consumer);
       if (!execution) continue;
       execution.completion = Promise.resolve().then(() => executeRequest(scheduler, execution));
-      void execution.completion.catch(() => undefined);
+      void execution.completion.catch((error) =>
+        reportExecutionCleanupFailure(scheduler, execution, error)
+      );
       scheduler.log('execution.started', {
         uid: queueEntry.requestContext.uid,
         attempt: execution.number,

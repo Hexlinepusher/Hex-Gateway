@@ -9,6 +9,7 @@ import recordExecutionStatistics from '../statistics/recordExecutionStatistics.j
 import decideRequestDisposition from './decideRequestDisposition.js';
 import finishUpstreamCallTracking from './finishUpstreamCallTracking.js';
 import isExecutionActive from './isExecutionActive.js';
+import notifyConsumerReleased from './notifyConsumerReleased.js';
 import writeExecutionResultLog from './writeExecutionResultLog.js';
 
 export default function finishExecution(scheduler, execution, result) {
@@ -24,20 +25,25 @@ export default function finishExecution(scheduler, execution, result) {
     finishUpstreamCallTracking(upstreamCall);
   }
   unlockRequest(queueEntry, execution);
-  releaseConsumer(consumer, execution);
+  const released = releaseConsumer(consumer, execution);
   recordExecutionStatistics(scheduler.statistics, { ...execution, outcome: result.outcome });
   writeExecutionResultLog(scheduler.log, execution, result, disposition);
   if (disposition === 'retry_limit') {
     recordRequestTermination(context, scheduler.log, '重试次数已用尽');
-    sendExecutionResult(context, {
-      error: createGatewayError('Retry Limit Exceeded', {
-        statusCode: 429,
-        code: 'retry_limit_exceeded',
-        type: 'rate_limit_error',
-      }),
-    });
+    sendExecutionResult(
+      context,
+      {
+        error: createGatewayError('Retry Limit Exceeded', {
+          statusCode: 429,
+          code: 'retry_limit_exceeded',
+          type: 'rate_limit_error',
+        }),
+      },
+      scheduler.log
+    );
   } else if (disposition === 'respond') {
-    sendExecutionResult(context, result.response);
+    sendExecutionResult(context, result.response, scheduler.log);
   }
+  if (released) notifyConsumerReleased(consumer, scheduler.log);
   scheduler.dispatch();
 }

@@ -1,0 +1,48 @@
+{
+  "rootFiles": [
+    ".dockerignore",
+    ".editorconfig",
+    ".env.example",
+    ".gitattributes",
+    ".gitignore",
+    ".prettierignore",
+    ".prettierrc.cjs",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "Dockerfile",
+    "LICENSE",
+    "README.md",
+    "compose.yaml",
+    "eslint.config.js",
+    "package.json",
+    "package-lock.json",
+    "preview.js"
+  ],
+  "allowedPathPatterns": [
+    "^data/README\\.md$",
+    "^(src|test|DOCUMENTS|scripts)/.+\\.(js|mjs|cjs|json|md|html|css|ps1)$",
+    "^\\.github/workflows/[^/]+\\.ya?ml$"
+  ],
+  "excludedPathPattern": "(^|/)(node_modules|\\.git|\\.env|dist|logs)(/|$)",
+  "requiredFiles": [
+    "package.json",
+    "package-lock.json",
+    "src/main.js",
+    ".env.example",
+    "Dockerfile",
+    "compose.yaml",
+    "README.md"
+  ],
+  "environmentSecretPattern": "(?:^|_)(?:KEY|TOKEN|PASSWORD|SECRET|CREDENTIAL)$",
+  "privateDataFields": [
+    "token",
+    "apiKey",
+    "password",
+    "secret",
+    "email",
+    "userId",
+    "keyId",
+    "workspaceId",
+    "workflowId"
+  ]
+}

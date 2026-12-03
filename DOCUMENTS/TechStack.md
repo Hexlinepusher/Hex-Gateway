@@ -28,7 +28,8 @@
 - **npm**：依赖安装、锁文件与项目命令
 - **ESLint**：`@eslint/js` 提供基础规则，`eslint-plugin-import` 检查导入，`globals` 声明运行环境
 - **Prettier**：源码与文档格式化
-- **`node:test` / `node:assert/strict`**：基础测试与断言
-- **GitHub Actions**：检查工作区骨架文件是否存在
+- **`node:test` / `node:assert/strict`**：接口、执行生命周期、前端与源码导出的回归测试
+- **PowerShell 7**：源码导出与压缩内容验证，相关测试通过 `pwsh` 调用
+- **GitHub Actions**：执行格式检查、ESLint、回归测试和源码导出
 
 具体命令见[命令说明](Commands.md)。

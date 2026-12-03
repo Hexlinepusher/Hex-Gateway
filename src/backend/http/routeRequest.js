@@ -15,7 +15,7 @@ export default async function routeRequest(application, context) {
     return;
   }
   if (pathname.startsWith('/api/')) {
-    handleConsoleRequest(application, context);
+    await handleConsoleRequest(application, context);
     return;
   }
   const methods = {
@@ -49,14 +49,7 @@ export default async function routeRequest(application, context) {
     sendJson(response, 200, { status: 'ok' });
     return;
   }
-  try {
-    authorizeRequest(request, application.configuration.apiKey);
-  } catch (error) {
-    if (error.code === 'invalid_api_key') {
-      application.log('request.rejected', { uid: context.uid, reason: error.message });
-    }
-    throw error;
-  }
+  authorizeRequest(request, application.configuration.apiKey);
   if (pathname === '/v1/models') {
     sendJson(response, 200, createModelList(application.modelCatalog, context.protocol));
     return;

@@ -33,6 +33,7 @@ import summarizeStatistics from '../src/backend/statistics/summarizeStatistics.j
 import createTestRequestSnapshot from '../src/backend/testModel/createTestRequestSnapshot.js';
 import handleTestRequest from '../src/backend/testModel/handleTestRequest.js';
 import serializeTestRequest from '../src/backend/testModel/serializeTestRequest.js';
+import createConsoleState from '../src/frontend/createConsoleState.js';
 import runOverviewOperation from '../src/frontend/runOverviewOperation.js';
 
 test('基础测试', { timeout: 15_000 }, async (context) => {
@@ -752,10 +753,13 @@ test('基础测试', { timeout: 15_000 }, async (context) => {
       upstreamStatusCode: statusCode,
       upstreamErrorCode: errorCode,
     });
-    assert.equal(upstreamRejection.status, statusCode);
+    assert.equal(upstreamRejection.status, statusCode === 403 ? 502 : statusCode);
     const upstreamError = (await upstreamRejection.json()).error;
-    assert.equal(upstreamError.code, errorCode);
-    assert.equal(upstreamError.message, '上游密钥不正确');
+    assert.equal(upstreamError.code, statusCode === 403 ? 'upstream_error' : errorCode);
+    assert.equal(
+      upstreamError.message,
+      statusCode === 403 ? '上游请求失败（HTTP 403）：上游密钥不正确' : '上游密钥不正确'
+    );
     assert.equal(
       logLines.filter((line) => line.includes('[request.rejected]')).length,
       rejectedBeforeUpstream
@@ -787,7 +791,7 @@ test('基础测试', { timeout: 15_000 }, async (context) => {
     resultDays.reduce((sum, day) => sum + day.unknown, 0),
     1
   );
-  const endingEvents = /\[execution\.(?:completed|failed|unkownresult|safefinished)\]/;
+  const endingEvents = /\[execution\.(?:completed|failed|unknownresult|safefinished)\]/;
   assert.equal(logLines.filter((line) => endingEvents.test(line)).length, attempts.length);
 
   const consoleModels = await fetch(baseUrl + '/api/models', { signal: context.signal });
@@ -902,7 +906,8 @@ test('基础测试', { timeout: 15_000 }, async (context) => {
   assert.equal(Object.hasOwn(emptyStatistics.resultsByDate, today), false);
   assert.equal(summarizeStatistics(emptyStatistics).averageUpstreamLatencyMs, null);
 
-  const overviewState = { overviewOperation: null };
+  const overviewState = createConsoleState({});
+  overviewState.requestController = new AbortController();
   const overviewGate = Promise.withResolvers();
   const overviewOrder = [];
   const readOverview = runOverviewOperation(overviewState, async () => {

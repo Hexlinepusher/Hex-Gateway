@@ -36,6 +36,7 @@
 - **[`routeRequest.js`](http/routeRequest.js)**：按路径和方法分派接口
 - **[`authorizeRequest.js`](http/authorizeRequest.js)**：验证下游 API Key
 - **[`handleConsoleRequest.js`](http/handleConsoleRequest.js)**：查询概览与模型清单，重置指定统计指标
+- **[`handleServiceConsoleRequest.js`](http/handleServiceConsoleRequest.js)**：为服务管理路由构造独立请求上下文，校验处理结果
 - **[`serveFrontendAsset.js`](http/serveFrontendAsset.js)**：读取并交付前端页面、JavaScript 和 CSS
 - **[`handleChatRequest.js`](http/handleChatRequest.js)**：分派本地测试模型或将请求加入执行队列
 - **[`readRequestBody.js`](http/readRequestBody.js)**：收集请求体原始字节，处理取消和读取错误
@@ -45,6 +46,7 @@
 - **[`deliverStreamEvent.js`](http/deliverStreamEvent.js)**：过滤过期、取消或关闭中的输出，交付本轮流事件
 - **[`sendExecutionResult.js`](http/sendExecutionResult.js)**：交付已确定的终态响应，自行处理尾部写出错误
 - **[`sendError.js`](http/sendError.js)**：写出协议对应的错误响应或流内错误
+- **[`failResponse.js`](http/failResponse.js)**：保存并记录首次响应发送失败，关闭响应并保留终结原因
 - **[`sendShutdownResponse.js`](http/sendShutdownResponse.js)**：记录关闭终结并写出关闭响应
 - **[`serializeStreamChunk.js`](http/serializeStreamChunk.js)**：将事件名称和数据序列化为 SSE 文本
 - **[`writeStreamChunk.js`](http/writeStreamChunk.js)**：写出 SSE 数据，等待背压时响应取消
@@ -54,10 +56,12 @@
 ### protocols/ — 下游协议
 
 - **[`detectProtocol.js`](protocols/detectProtocol.js)**：根据路径和请求头识别协议
-- **[`validateChatRequest.js`](protocols/validateChatRequest.js)**：检查 JSON 对象、非空模型 ID 和流式开关
+- **[`validateChatRequest.js`](protocols/validateChatRequest.js)**：检查请求结构、模型字段、流式开关和所选输出上限
+- **[`readOutputTokenLimit.js`](protocols/readOutputTokenLimit.js)**：按协议选择输出上限或默认值，并校验有效值
+- **[`restoreDownstreamModel.js`](protocols/restoreDownstreamModel.js)**：根据协议与模型定义还原 JSON 和流事件中的模型名称
 - **[`createModelList.js`](protocols/createModelList.js)**：生成协议对应的模型列表
 - **[`createTextResponse.js`](protocols/createTextResponse.js)**：生成非流式文本响应
-- **[`createTextChunks.js`](protocols/createTextChunks.js)**：生成文本流事件与结束标记
+- **[`createTextChunks.js`](protocols/createTextChunks.js)**：生成本地文本流事件、可选的 OpenAI 零用量事件与结束标记
 - **[`createErrorResponse.js`](protocols/createErrorResponse.js)**：生成协议对应的错误结构
 
 ### models/ — 模型管理
@@ -117,3 +121,6 @@
 ### errors/ — 错误
 
 - **[`createGatewayError.js`](errors/createGatewayError.js)**：创建携带 HTTP 状态码、业务错误码和错误类型的错误
+- **[`normalizeError.js`](errors/normalizeError.js)**：规范化捕获值，保留原始原因和已知协议字段
+- **[`createResponseError.js`](errors/createResponseError.js)**：标识响应构造与写出异常，供请求边界区分发送失败
+- **[`mapExecutionErrorForDownstream.js`](errors/mapExecutionErrorForDownstream.js)**：将执行器上游认证与额度拒绝映射为下游 502

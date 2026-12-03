@@ -17,6 +17,12 @@ export default function createModelCatalog(serviceName, additionalModels = []) {
     if (identifiers.has(entry.id)) {
       throw new TypeError(`模型 ID 重复：${entry.id}`);
     }
+    if (
+      entry.upstreamModel !== undefined &&
+      (typeof entry.upstreamModel !== 'string' || entry.upstreamModel.trim() === '')
+    ) {
+      throw new TypeError(`上游模型 ID 无效：${entry.id}`);
+    }
     const created = entry.created ?? 0;
     if (!Number.isSafeInteger(created) || created < 0 || created > 8640000000000) {
       throw new TypeError(`模型时间无效：${entry.id}`);
@@ -27,6 +33,7 @@ export default function createModelCatalog(serviceName, additionalModels = []) {
       displayName: entry.displayName ?? entry.id,
       created,
       ownedBy: entry.ownedBy ?? serviceName,
+      ...(entry.upstreamModel === undefined ? {} : { upstreamModel: entry.upstreamModel }),
     });
   }
 

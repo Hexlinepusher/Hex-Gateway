@@ -1,15 +1,15 @@
 import isExecutionActive from './isExecutionActive.js';
+import recordExecutionCallbackFailure from './recordExecutionCallbackFailure.js';
 
 export default function reportTimeoutCallbackError(upstreamCall, error) {
   const { execution } = upstreamCall;
+  const failure = recordExecutionCallbackFailure(upstreamCall, 'onTimeout', error);
   if (!isExecutionActive(execution)) return;
-  const failure = error instanceof Error ? error : new Error(String(error));
-  execution.callbackError ??= failure;
   try {
     void Promise.resolve(upstreamCall.onError(failure)).catch((forwardingError) => {
-      if (isExecutionActive(execution)) execution.callbackError ??= forwardingError;
+      recordExecutionCallbackFailure(upstreamCall, 'onError', forwardingError);
     });
   } catch (forwardingError) {
-    execution.callbackError ??= forwardingError;
+    recordExecutionCallbackFailure(upstreamCall, 'onError', forwardingError);
   }
 }

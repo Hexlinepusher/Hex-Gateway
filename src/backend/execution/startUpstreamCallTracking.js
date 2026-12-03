@@ -5,7 +5,8 @@ import reportUpstreamTimeout from './reportUpstreamTimeout.js';
 export default function startUpstreamCallTracking(
   execution,
   configuration,
-  { onTimeout, onError }
+  { onTimeout, onError },
+  log
 ) {
   if (!isExecutionActive(execution)) return null;
   if (typeof onTimeout !== 'function' || typeof onError !== 'function') {
@@ -17,6 +18,7 @@ export default function startUpstreamCallTracking(
     totalTimer: null,
     onTimeout,
     onError,
+    log,
     isFinished: false,
   };
   execution.activeUpstreamCalls.add(upstreamCall);

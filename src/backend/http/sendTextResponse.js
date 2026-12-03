@@ -16,7 +16,10 @@ export default async function sendTextResponse(context, text, shutdownSignal) {
   };
   signal.throwIfAborted();
   if (parsedBody.stream === true) {
-    for (const chunk of createTextChunks(data, context.protocol)) {
+    const chunks = createTextChunks(data, context.protocol, {
+      includeUsage: parsedBody.stream_options?.include_usage === true,
+    });
+    for (const chunk of chunks) {
       await writeStreamChunk(httpResponse, chunk, signal);
     }
     httpResponse.end();

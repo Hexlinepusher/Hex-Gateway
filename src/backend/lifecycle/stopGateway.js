@@ -1,6 +1,7 @@
 import clearRequestQueue from '../concurrency/clearRequestQueue.js';
 import getCurrentExecutions from '../concurrency/getCurrentExecutions.js';
 import closeHttpServer from '../http/closeHttpServer.js';
+import failResponse from '../http/failResponse.js';
 import sendShutdownResponse from '../http/sendShutdownResponse.js';
 import releaseLogOutput from '../logging/releaseLogOutput.js';
 import waitForLogWrites from '../logging/waitForLogWrites.js';
@@ -61,7 +62,7 @@ export default function stopGateway(gateway) {
             sendShutdownResponse(entry.requestContext, log);
           } catch (error) {
             recordShutdownFailure(failures, log, '关闭响应交付失败', error);
-            entry.requestContext.httpResponse.destroy();
+            failResponse(entry.requestContext, log, error);
           }
         }
         pendingCleanup.push(

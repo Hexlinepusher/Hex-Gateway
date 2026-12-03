@@ -1,6 +1,7 @@
 import { extname, join } from 'node:path';
 
 import createGatewayError from '../errors/createGatewayError.js';
+import createResponseError from '../errors/createResponseError.js';
 import readFile from '../storage/readFile.js';
 
 export default async function serveFrontendAsset(application, context) {
@@ -33,9 +34,13 @@ export default async function serveFrontendAsset(application, context) {
     '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
   };
-  context.httpResponse.writeHead(200, {
-    'Content-Type': contentTypes[extname(filename).toLowerCase()],
-    'Cache-Control': 'no-store',
-  });
-  context.httpResponse.end(content);
+  try {
+    context.httpResponse.writeHead(200, {
+      'Content-Type': contentTypes[extname(filename).toLowerCase()],
+      'Cache-Control': 'no-store',
+    });
+    context.httpResponse.end(content);
+  } catch (error) {
+    throw createResponseError(error);
+  }
 }
